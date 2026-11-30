@@ -12,8 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Cookie/session auth for the Next.js dashboard (same origin via its proxy).
-        $middleware->statefulApi();
+        // Dashboard routes opt into sessions with the "web" group (see routes/api.php),
+        // so Sanctum's host-based stateful detection isn't needed.
         $middleware->redirectGuestsTo(fn () => null);
         // Public, anonymous endpoints (rate-limited instead).
         $middleware->validateCsrfTokens(except: ['api/track', 'api/contact']);

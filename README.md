@@ -23,6 +23,8 @@ php artisan migrate --seed    # creates tables, the admin account and demo conte
 php artisan serve             # http://127.0.0.1:8000
 ```
 
+**Changing the dashboard login:** edit `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `backend/.env`, then run `php artisan admin:sync` (the seeder only creates the admin once). You can also change the password from Dashboard → Account.
+
 To use MySQL instead of SQLite, set `DB_CONNECTION=mysql` and the `DB_*` values in `backend/.env`.
 
 **2. Frontend (Next.js)** — needs Node 18.18+.

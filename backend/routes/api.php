@@ -11,7 +11,12 @@ Route::get('/portfolio', [PortfolioController::class, 'show']);
 Route::post('/track', [PortfolioController::class, 'track'])->middleware('throttle:30,1');
 Route::post('/contact', [PortfolioController::class, 'contact'])->middleware('throttle:5,10');
 
-// ---------- Auth (Sanctum SPA cookies) ----------
+// Everything below uses the session + CSRF middleware ("web" group) explicitly, so the
+// dashboard login works from any address the Next.js site is opened on — not only the
+// hosts listed in SANCTUM_STATEFUL_DOMAINS.
+Route::middleware('web')->group(function () {
+
+// ---------- Auth (session cookies) ----------
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,15');
 Route::post('/logout', [AuthController::class, 'logout']);
 Route::get('/me', [AuthController::class, 'me'])->middleware('auth:sanctum');
@@ -41,4 +46,6 @@ Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
     Route::post('/content/{collection}/reorder', [ContentController::class, 'reorder']);
     Route::put('/content/{collection}/{id}', [ContentController::class, 'update'])->whereNumber('id');
     Route::delete('/content/{collection}/{id}', [ContentController::class, 'destroy'])->whereNumber('id');
+});
+
 });
