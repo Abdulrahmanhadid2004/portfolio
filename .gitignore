@@ -1,5 +1,6 @@
+# Local tooling and data (not part of the project)
 node_modules/
 data/
 .env
-
+.tools/
 design-options/

@@ -1,38 +1,65 @@
-# Portfolio + Dashboard
+# Portfolio — Laravel + Next.js
 
-A professional developer portfolio (dark glass style) with its own admin dashboard and API.
+A bilingual (English / Arabic) developer portfolio with its own admin dashboard.
 
-- **Site:** http://localhost:3000
-- **Dashboard:** http://localhost:3000/admin
+| Part | Stack | Folder |
+| --- | --- | --- |
+| API | **Laravel 12**, Sanctum (cookie auth), Eloquent, SQLite or MySQL | `backend/` |
+| Website + dashboard | **Next.js 15** (App Router), **React 19**, TypeScript | `frontend/` |
 
-## Run
+- **Site:** http://localhost:3000 — **Dashboard:** http://localhost:3000/admin
+- The browser only talks to Next.js. Next proxies `/api`, `/sanctum` and `/uploads` to Laravel, so the dashboard login cookie stays on one origin.
 
-```powershell
+## Run it
+
+**1. Backend (Laravel)** — needs PHP 8.2+ with `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, and Composer.
+
+```bash
+cd backend
+composer install
+cp .env.example .env          # set ADMIN_EMAIL / ADMIN_PASSWORD
+php artisan key:generate
+php artisan migrate --seed    # creates tables, the admin account and demo content
+php artisan serve             # http://127.0.0.1:8000
+```
+
+To use MySQL instead of SQLite, set `DB_CONNECTION=mysql` and the `DB_*` values in `backend/.env`.
+
+**2. Frontend (Next.js)** — needs Node 18.18+.
+
+```bash
+cd frontend
 npm install
-copy .env.example .env   # then set ADMIN_EMAIL / ADMIN_PASSWORD
-npm start
+cp .env.example .env.local    # BACKEND_URL=http://127.0.0.1:8000
+npm run dev                   # http://localhost:3000
 ```
 
-Requires Node 22.13+ (uses the built-in `node:sqlite`, no database server needed).
-The admin account is created from `.env` on the first start only; change the password later from **Dashboard → Account**.
+## What you manage in the dashboard
 
-## What you can manage from the dashboard
+- **Profile & settings** — name, photo, hero headline (slogan), about, CV (English + Arabic), contact, socials, accent colour, default language.
+- **Site texts (EN / AR)** — every fixed word on the site: menu, headings, buttons, form labels.
+- **Content** — Projects, Experience, Experience groups, Education, Skills, Services, Certifications, Testimonials. Every text field has an English and an Arabic box; empty Arabic falls back to English.
+- **Messages** from the contact form, **Media library**, visit stats, and password change.
 
-Profile & settings (name, photo, hero headline, about, CV, socials, accent colour, English/Arabic), Projects (cover, gallery, case study, links, featured), Experience, Education, Skills, Services, Certifications, Testimonials, contact-form Messages, Media library, and site visit stats.
+**Hero headline tip:** `I [design] and {develop} web applications.` — `[word]` gets the selection-box effect, `{word}` types itself out.
 
-**Bilingual (English / Arabic):** every text field has an EN and an عربي box; empty Arabic falls back to English. Visitors switch with the EN / عربي button; the default language is set in Profile & settings.
-**Site texts:** every fixed word on the site (menu, headings, buttons, form labels) is editable in Dashboard → Site texts.
-**Experience groups:** create groups such as "Backend · Laravel" or "Odoo", then pick a group on each position — the site shows them as tabs.
+**Experience groups:** create groups such as "Backend · Laravel" or "Odoo", then pick a group on each position. The site shows them as tabs.
 
-Hero headline tip: `I [design] and {develop} web applications.` — `[word]` gets the selection-box effect, `{word}` gets the typing effect.
-
-## Structure
+## How it's built
 
 ```
-server/   Express API, auth, SQLite storage, content schema, demo seed
-public/   Portfolio site (index, archive) — plain HTML/CSS/JS
-admin/    Dashboard single-page app
-data/     Database and uploaded files (created on first run, not committed)
+backend/
+  config/portfolio.php        Content model: every section, field, and site text (drives forms + validation)
+  app/Models/                 One Eloquent model per section (bilingual fields cast to arrays)
+  app/Support/ContentSchema   Builds validation rules and cleans input from the config
+  app/Http/Controllers/       Public API, auth, uploads, and one generic admin CRUD controller
+  database/migrations/        Tables for every section
+  database/seeders/           Admin account + demo content
+frontend/
+  app/(site)/                 Public site and project archive (server-rendered, EN/AR)
+  app/admin/                  Dashboard (client-side React)
+  components/site/            Portfolio UI
+  components/admin/           Dashboard UI, schema-driven form fields, API client
 ```
 
-Adding a field to a section = add it in `server/schema.js`; the dashboard form and validation pick it up automatically.
+Adding a field = add it to `config/portfolio.php` and a column in a migration; the dashboard form picks it up automatically.
