@@ -76,10 +76,43 @@ export function trackView() {
   db.prepare('INSERT INTO views (day, count) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1').run(day);
 }
 
+export function getTexts() {
+  try { return JSON.parse(getMeta('texts') || '{}'); } catch { return {}; }
+}
+export const saveTexts = t => setMeta('texts', JSON.stringify(t));
+
+function seedGroups() {
+  return seed.experienceGroups.map(g => createItem('experienceGroups', g).id);
+}
+
 // First run: signing secret, demo content, admin account.
 if (!getMeta('secret')) setMeta('secret', randomBytes(48).toString('hex'));
 if (!getMeta('seeded')) {
   saveSettings(seed.settings);
-  for (const name of Object.keys(collections)) for (const item of seed[name] || []) createItem(name, item);
-  setMeta('seeded', '1');
+  const groupIds = seedGroups();
+  for (const name of Object.keys(collections)) {
+    if (name === 'experienceGroups') continue;
+    for (const { _group, ...item } of seed[name] || []) {
+      if (_group !== undefined) item.group = String(groupIds[_group]);
+      createItem(name, item);
+    }
+  }
+  setMeta('seeded', '2');
+}
+
+// Upgrade databases created before bilingual content and experience groups.
+if (getMeta('seeded') === '1') {
+  const s = getSettings();
+  for (const [k, v] of Object.entries(seed.settings)) if (k.endsWith('_ar') && s[k] === undefined) s[k] = v;
+  if (s.showLanguageSwitch === undefined) s.showLanguageSwitch = true;
+  saveSettings(s);
+  if (!listItems('experienceGroups').length) {
+    const [laravel] = seedGroups();
+    for (const x of listItems('experiences')) {
+      if (x.group) continue;
+      const { id, visible, position, updatedAt, ...data } = x;
+      updateItem('experiences', id, { ...data, group: String(laravel) }, visible);
+    }
+  }
+  setMeta('seeded', '2');
 }

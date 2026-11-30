@@ -47,16 +47,42 @@ const icons = {
   eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'),
   eyeOff: ic('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/>'),
   plus: ic('<path d="M12 5v14M5 12h14"/>'),
-  upload: ic('<path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14"/>')
+  upload: ic('<path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14"/>'),
+  type: ic('<path d="M4 7V5h16v2M9 19h6M12 5v14"/>')
 };
 
+// ---------- Bilingual fields ----------
+const expand = fields => fields.flatMap(f => f.i18n
+  ? [{ ...f, lang: 'en' }, { ...f, key: `${f.key}_ar`, lang: 'ar', required: false }]
+  : [f]);
+const refLabel = r => r ? (r.name || r.title || `#${r.id}`) : '';
+
+async function loadRefs(fields) {
+  const refs = {};
+  for (const f of fields) if (f.type === 'ref' && !refs[f.collection]) refs[f.collection] = await api(`/admin/${f.collection}`);
+  return refs;
+}
+
+function fieldsHtml(fields, item = {}, refs = {}) {
+  return fields.map(f => {
+    if (!f.i18n) return fieldHtml(f, item[f.key], refs);
+    const en = { ...f, lang: 'en' }, ar = { ...f, key: `${f.key}_ar`, lang: 'ar', required: false };
+    return `<div class="i18n-pair">
+      <div class="i18n-col">${fieldHtml(en, item[en.key], refs)}</div>
+      <div class="i18n-col" dir="rtl" lang="ar">${fieldHtml(ar, item[ar.key], refs)}</div></div>`;
+  }).join('');
+}
+
 // ---------- Routing ----------
+const menuOrder = ['projects', 'experiences', 'experienceGroups', 'education', 'skills', 'services', 'certifications', 'testimonials'];
 function routes() {
+  const cols = Object.keys(schema.collections).sort((a, b) => menuOrder.indexOf(a) - menuOrder.indexOf(b));
   return [
     { path: '', label: 'Overview', icon: 'home', render: renderOverview },
     { path: 'profile', label: 'Profile & settings', icon: 'user', render: renderProfile },
+    { path: 'texts', label: 'Site texts (EN / AR)', icon: 'type', render: renderTexts },
     { sep: 'Content' },
-    ...Object.entries(schema.collections).map(([key, c]) => ({ path: key, label: c.label, icon: c.icon, render: () => renderCollection(key) })),
+    ...cols.map(key => ({ path: key, label: schema.collections[key].label, icon: schema.collections[key].icon, render: () => renderCollection(key) })),
     { sep: 'Inbox & files' },
     { path: 'messages', label: 'Messages', icon: 'mail', render: renderMessages, badge: true },
     { path: 'media', label: 'Media library', icon: 'image', render: renderMedia },
@@ -123,14 +149,17 @@ async function renderOverview() {
 }
 
 // ---------- Form builder ----------
-function fieldHtml(f, value) {
-  const id = `f-${f.key}`;
+function fieldHtml(f, value, refs = {}) {
   const req = f.required ? ' required' : '';
-  const ph = f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : '';
-  const hint = f.hint ? `<small class="hint">${esc(f.hint)}</small>` : '';
-  const label = `<span class="label">${esc(f.label)}${f.required ? ' <em>*</em>' : ''}</span>`;
+  const ph = f.placeholder && f.lang !== 'ar' ? ` placeholder="${esc(f.placeholder)}"` : '';
+  const hint = f.hint && f.lang !== 'ar' ? `<small class="hint">${esc(f.hint)}</small>` : '';
+  const langTag = f.lang ? `<b class="lang-tag">${f.lang === 'ar' ? 'عربي' : 'EN'}</b>` : '';
+  const label = `<span class="label">${f.lang === 'ar' ? '' : esc(f.label)}${f.required ? ' <em>*</em>' : ''}${langTag}</span>`;
   const v = value ?? '';
   switch (f.type) {
+    case 'ref':
+      return `<label class="field">${label}<select name="${f.key}"><option value="">— None —</option>${(refs[f.collection] || [])
+        .map(r => `<option value="${r.id}" ${String(r.id) === String(v) ? 'selected' : ''}>${esc(refLabel(r))}</option>`).join('')}</select>${hint}</label>`;
     case 'bool':
       return `<label class="field switch-field"><span class="switch"><input type="checkbox" name="${f.key}" ${v ? 'checked' : ''}><span></span></span>${esc(f.label)}</label>`;
     case 'textarea': case 'longtext':
@@ -221,7 +250,7 @@ function wireForm(form, fields) {
 
 function readForm(form, fields) {
   const out = {};
-  for (const f of fields) {
+  for (const f of expand(fields)) {
     if (f.type === 'tags') out[f.key] = [...form.querySelectorAll(`[data-tags="${f.key}"] .chip`)].map(c => c.dataset.v);
     else if (f.type === 'images') out[f.key] = [...form.querySelectorAll(`[data-gallery="${f.key}"] .thumb`)].map(t => t.dataset.src);
     else if (f.type === 'bool') out[f.key] = form.elements[f.key].checked;
@@ -233,10 +262,12 @@ function readForm(form, fields) {
 
 // ---------- Drawer (create / edit) ----------
 let drawerSubmit = null;
-function openDrawer({ title, fields, item = {}, onSave, showVisible = true }) {
+async function openDrawer({ title, fields, item = {}, onSave, showVisible = true }) {
+  let refs;
+  try { refs = await loadRefs(fields); } catch (err) { return fail(err); }
   $('drawer-title').textContent = title;
   const form = $('drawer-form');
-  form.innerHTML = fields.map(f => fieldHtml(f, item[f.key])).join('') + '<button type="submit" hidden></button>';
+  form.innerHTML = fieldsHtml(fields, item, refs) + '<button type="submit" hidden></button>';
   wireForm(form, fields);
   $('drawer-visible').checked = item.visible !== false;
   $('drawer-visible').closest('.switch').hidden = !showVisible;
@@ -263,8 +294,9 @@ $('drawer').addEventListener('click', e => { if (e.target.closest('[data-close-d
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
 
 // ---------- Collections ----------
-function cell(item, key, field) {
+function cell(item, key, field, refs) {
   const v = item[key];
+  if (field?.type === 'ref') return esc(refLabel((refs[field.collection] || []).find(r => String(r.id) === String(v))) || '—');
   if (field?.type === 'bool') return v ? '<span class="tag on">Yes</span>' : '<span class="muted">—</span>';
   if (field?.type === 'range') return `<div class="meter"><i style="width:${Number(v) || 0}%"></i></div><span class="small muted">${v}%</span>`;
   return esc(v || '—');
@@ -273,10 +305,12 @@ function cell(item, key, field) {
 async function renderCollection(key) {
   const c = schema.collections[key];
   const items = await api(`/admin/${key}`);
+  const refs = await loadRefs(c.fields);
   const fieldMap = Object.fromEntries(c.fields.map(f => [f.key, f]));
   const thumbKey = c.fields.find(f => f.type === 'image')?.key;
 
   $('view').innerHTML = `
+    ${c.intro ? `<p class="intro">${esc(c.intro)}</p>` : ''}
     <div class="toolbar">
       <input class="search" type="search" placeholder="Search ${esc(c.label.toLowerCase())}…" aria-label="Search">
       <span class="muted small">${items.length} item${items.length === 1 ? '' : 's'} · drag rows to reorder</span>
@@ -287,7 +321,7 @@ async function renderCollection(key) {
       <thead><tr><th class="w-grip"></th>${c.columns.map(k => `<th>${esc(fieldMap[k]?.label || k)}</th>`).join('')}<th class="w-actions"></th></tr></thead>
       <tbody id="rows">${items.map(it => `<tr draggable="true" data-id="${it.id}" class="${it.visible ? '' : 'hidden-row'}">
         <td class="grip" title="Drag to reorder">${icons.grip}</td>
-        ${c.columns.map((k, i) => `<td>${i === 0 ? `<div class="first-cell">${thumbKey ? (safeSrc(it[thumbKey]) ? `<img src="${esc(safeSrc(it[thumbKey]))}" alt="">` : '<span class="noimg"></span>') : ''}<strong>${esc(it[k])}</strong>${it.visible ? '' : '<span class="tag">Hidden</span>'}</div>` : cell(it, k, fieldMap[k])}</td>`).join('')}
+        ${c.columns.map((k, i) => `<td>${i === 0 ? `<div class="first-cell">${thumbKey ? (safeSrc(it[thumbKey]) ? `<img src="${esc(safeSrc(it[thumbKey]))}" alt="">` : '<span class="noimg"></span>') : ''}<strong>${esc(it[k])}</strong>${it.visible ? '' : '<span class="tag">Hidden</span>'}</div>` : cell(it, k, fieldMap[k], refs)}</td>`).join('')}
         <td class="actions">
           <button class="icon-btn" data-act="toggle" title="${it.visible ? 'Hide from site' : 'Show on site'}">${it.visible ? icons.eye : icons.eyeOff}</button>
           <button class="icon-btn" data-act="edit" title="Edit">${icons.edit}</button>
@@ -347,7 +381,7 @@ async function renderProfile() {
   const all = schema.settings.flatMap(g => g.fields);
   $('view').innerHTML = `<form id="profile-form" class="profile" novalidate>
     ${schema.settings.map(g => `<section class="panel"><header class="panel-head"><h2>${esc(g.group)}</h2></header>
-      <div class="form-grid">${g.fields.map(f => fieldHtml(f, s[f.key])).join('')}</div></section>`).join('')}
+      <div class="form-grid">${fieldsHtml(g.fields, s)}</div></section>`).join('')}
     <div class="sticky-save"><span class="muted small">Changes go live as soon as you save.</span><button class="btn btn-primary" type="submit">Save profile</button></div>
   </form>`;
   const form = $('profile-form');
@@ -356,6 +390,31 @@ async function renderProfile() {
     e.preventDefault();
     try { await api('/admin/settings', { method: 'PUT', body: readForm(form, all) }); toast('Profile saved'); }
     catch (err) { fail(err); }
+  });
+}
+
+// ---------- Site texts ----------
+async function renderTexts() {
+  const { groups, values } = await api('/admin/texts');
+  $('view').innerHTML = `<p class="intro">Every fixed word on your site — menu items, headings, buttons, form labels. Leave a box empty to use the default shown in grey.</p>
+    <form id="texts-form">
+    ${groups.map(g => `<section class="panel"><header class="panel-head"><h2>${esc(g.group)}</h2></header>
+      <div class="texts-table">
+        <div class="texts-head"><span>EN</span><span dir="rtl">عربي</span></div>
+        ${g.items.map(it => `<div class="texts-row" data-key="${esc(it.key)}">
+          <input data-lang="en" value="${esc(values[it.key]?.en || '')}" placeholder="${esc(it.en)}" aria-label="${esc(it.key)} English">
+          <input data-lang="ar" dir="rtl" lang="ar" value="${esc(values[it.key]?.ar || '')}" placeholder="${esc(it.ar)}" aria-label="${esc(it.key)} Arabic">
+        </div>`).join('')}
+      </div></section>`).join('')}
+    <div class="sticky-save"><span class="muted small">Empty boxes use the default text.</span><button class="btn btn-primary" type="submit">Save texts</button></div>
+  </form>`;
+  $('texts-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = {};
+    document.querySelectorAll('.texts-row').forEach(row => {
+      body[row.dataset.key] = { en: row.querySelector('[data-lang=en]').value, ar: row.querySelector('[data-lang=ar]').value };
+    });
+    try { await api('/admin/texts', { method: 'PUT', body }); toast('Texts saved'); } catch (err) { fail(err); }
   });
 }
 

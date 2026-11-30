@@ -10,44 +10,40 @@ export function safeUrl(u) {
   try { const p = new URL(s); return ['http:', 'https:', 'mailto:', 'tel:'].includes(p.protocol) ? p.href : ''; } catch { return ''; }
 }
 
-const dict = {
-  en: {
-    skip: 'Skip to content', available: 'Available for new projects', about: 'About', experience: 'Experience',
-    projects: 'Projects', services: 'Services', skills: 'Skills', education: 'Education', certifications: 'Certifications',
-    testimonials: 'Testimonials', contact: 'Contact', viewResume: 'View full résumé', archive: 'View full project archive',
-    contactLead: 'Have a project in mind or just want to say hi? My inbox is always open.', yourName: 'Name', yourEmail: 'Email',
-    subject: 'Subject', message: 'Message', send: 'Send message', sending: 'Sending…', sent: 'Thanks! Your message was sent.',
-    present: 'Present', all: 'All', live: 'Live site', code: 'Source', resume: 'Résumé', getInTouch: 'Get in touch',
-    role: 'Role', client: 'Client', year: 'Year', stack: 'Built with', close: 'Close', viewProject: 'View details',
-    allProjects: 'All projects', back: 'Back', madeWith: 'Designed & built by', category: 'Category', link: 'Link',
-    credential: 'Credential', noProjects: 'No projects yet.',
-    projectsTitle: 'Selected work', experienceTitle: "Where I've worked", servicesTitle: 'What I can do for you',
-    skillsTitle: 'My toolbox', educationTitle: 'Education & certifications', testimonialsTitle: 'Kind words',
-    contactTitle: "Let's build something great.", backTop: 'Back to top ↑', hello: "Hello. I'm", based: 'Based in',
-    email: 'Email', status: 'Status', open: 'Open to work', busy: 'Currently busy'
-  },
-  ar: {
-    skip: 'انتقل إلى المحتوى', available: 'متاح لمشاريع جديدة', about: 'نبذة', experience: 'الخبرات',
-    projects: 'المشاريع', services: 'الخدمات', skills: 'المهارات', education: 'التعليم', certifications: 'الشهادات',
-    testimonials: 'آراء العملاء', contact: 'تواصل', viewResume: 'عرض السيرة الذاتية كاملة', archive: 'عرض أرشيف المشاريع كاملًا',
-    contactLead: 'عندك فكرة مشروع أو حابب تسلّم؟ بريدي مفتوح دائمًا.', yourName: 'الاسم', yourEmail: 'البريد الإلكتروني',
-    subject: 'الموضوع', message: 'الرسالة', send: 'إرسال', sending: 'جارٍ الإرسال…', sent: 'شكرًا! وصلت رسالتك.',
-    present: 'حتى الآن', all: 'الكل', live: 'الموقع', code: 'الكود', resume: 'السيرة الذاتية', getInTouch: 'تواصل معي',
-    role: 'الدور', client: 'العميل', year: 'السنة', stack: 'التقنيات', close: 'إغلاق', viewProject: 'التفاصيل',
-    allProjects: 'كل المشاريع', back: 'رجوع', madeWith: 'تصميم وتطوير', category: 'التصنيف', link: 'الرابط',
-    credential: 'الشهادة', noProjects: 'لا توجد مشاريع بعد.',
-    projectsTitle: 'أعمال مختارة', experienceTitle: 'أين عملت', servicesTitle: 'ماذا أقدّم لك',
-    skillsTitle: 'أدواتي', educationTitle: 'التعليم والشهادات', testimonialsTitle: 'قالوا عني',
-    contactTitle: 'لنبنِ شيئًا رائعًا معًا.', backTop: 'العودة للأعلى ↑', hello: 'أهلًا، أنا', based: 'المكان',
-    email: 'البريد', status: 'الحالة', open: 'متاح للعمل', busy: 'مشغول حاليًا'
-  }
-};
-
+// ---------- Language ----------
+// Fixed UI text comes from the API (editable in Dashboard → Site texts).
+let texts = {};
 export let lang = 'en';
-export const t = k => dict[lang]?.[k] ?? dict.en[k] ?? k;
+export const t = k => texts[k]?.[lang] || texts[k]?.en || k;
 
-export function applyLanguage(settings) {
-  lang = settings.language === 'ar' ? 'ar' : 'en';
+// Pick the Arabic value of a field when viewing in Arabic, falling back to English.
+export function tr(obj, key) {
+  if (!obj) return '';
+  if (lang === 'ar') {
+    const v = obj[`${key}_ar`];
+    if (Array.isArray(v) ? v.length : v) return v;
+  }
+  return obj[key] ?? '';
+}
+
+function pickLanguage(settings) {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'ar' || q === 'en') return q;
+  try { const s = localStorage.getItem('lang'); if (s === 'ar' || s === 'en') return s; } catch { /* storage blocked */ }
+  return settings.language === 'ar' ? 'ar' : 'en';
+}
+
+export function setLanguage(next) {
+  try { localStorage.setItem('lang', next); } catch { /* storage blocked */ }
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  location.replace(url.href);
+}
+
+export function applyLanguage(data) {
+  const settings = data.settings || {};
+  texts = data.texts || {};
+  lang = pickLanguage(settings);
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
@@ -107,7 +103,10 @@ export function placeholder(title) {
 }
 
 export async function loadPortfolio(track = false) {
-  const res = await fetch(`/api/portfolio${track ? '?track=1' : ''}`);
+  // Count one visit per browser session.
+  let count = track;
+  try { if (sessionStorage.getItem('seen')) count = false; else if (track) sessionStorage.setItem('seen', '1'); } catch { /* storage blocked */ }
+  const res = await fetch(`/api/portfolio${count ? '?track=1' : ''}`);
   if (!res.ok) throw new Error('Failed to load');
   return res.json();
 }

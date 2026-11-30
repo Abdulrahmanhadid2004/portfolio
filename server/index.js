@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { collections, settingsFields, allSettingsFields, clean } from './schema.js';
 import {
   db, uploadDir, getSettings, saveSettings, listItems, getItem, createItem, updateItem,
-  deleteItem, reorder, trackView
+  deleteItem, reorder, trackView, getTexts, saveTexts
 } from './db.js';
+import { textGroups, mergeTexts, cleanTexts } from './texts.js';
 import {
   ensureAdmin, issueSession, clearSession, currentUser, requireAuth, rateLimit, verifyPassword, hashPassword
 } from './auth.js';
@@ -39,7 +40,7 @@ const toId = v => (/^\d+$/.test(v) ? Number(v) : null);
 // ---------- Public API ----------
 app.get('/api/portfolio', (req, res) => {
   if (req.query.track === '1') trackView();
-  const out = { settings: getSettings() };
+  const out = { settings: getSettings(), texts: mergeTexts(getTexts()) };
   for (const name of Object.keys(collections)) out[name] = listItems(name, { onlyVisible: true });
   res.json(out);
 });
@@ -97,6 +98,16 @@ admin.put('/settings', (req, res) => {
   const { data, error } = clean(allSettingsFields, req.body);
   if (error) return res.status(400).json({ error });
   saveSettings(data);
+  res.json(data);
+});
+
+admin.get('/texts', (req, res) => res.json({
+  groups: textGroups.map(g => ({ group: g.group, items: g.items.map(([key, en, ar]) => ({ key, en, ar })) })),
+  values: getTexts()
+}));
+admin.put('/texts', (req, res) => {
+  const data = cleanTexts(req.body);
+  saveTexts(data);
   res.json(data);
 });
 

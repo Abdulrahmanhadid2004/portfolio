@@ -20,6 +20,10 @@ The admin account is created from `.env` on the first start only; change the pas
 
 Profile & settings (name, photo, hero headline, about, CV, socials, accent colour, English/Arabic), Projects (cover, gallery, case study, links, featured), Experience, Education, Skills, Services, Certifications, Testimonials, contact-form Messages, Media library, and site visit stats.
 
+**Bilingual (English / Arabic):** every text field has an EN and an عربي box; empty Arabic falls back to English. Visitors switch with the EN / عربي button; the default language is set in Profile & settings.
+**Site texts:** every fixed word on the site (menu, headings, buttons, form labels) is editable in Dashboard → Site texts.
+**Experience groups:** create groups such as "Backend · Laravel" or "Odoo", then pick a group on each position — the site shows them as tabs.
+
 Hero headline tip: `I [design] and {develop} web applications.` — `[word]` gets the selection-box effect, `{word}` gets the typing effect.
 
 ## Structure

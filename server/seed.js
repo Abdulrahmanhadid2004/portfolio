@@ -26,20 +26,55 @@ When I'm not at the computer, I'm usually reading, hiking, or trying a new coffe
     accent: '#5eead4',
     language: 'en',
     metaDescription: 'Portfolio of a full-stack engineer building fast, accessible web products.',
-    stats: ['6+ | Years experience', '40+ | Projects shipped', '15 | Happy clients', '99% | Lighthouse score']
+    stats: ['6+ | Years experience', '40+ | Projects shipped', '15 | Happy clients', '99% | Lighthouse score'],
+    showLanguageSwitch: true,
+    // Arabic versions
+    name_ar: 'أليكس مورغان',
+    title_ar: 'مطوّر Full-Stack أول',
+    heroHeadline_ar: 'أنا [أصمّم] و{أطوّر} تطبيقات الويب.',
+    tagline_ar: 'أبني منتجات ويب سريعة ودقيقة التفاصيل — من قاعدة البيانات حتى آخر حركة في الواجهة.',
+    about_ar: `أنا مطوّر يهتم بالمساحة التي يلتقي فيها التصميم مع الهندسة: واجهات جميلة وسريعة وتتحمّل الضغط الحقيقي.
+
+خلال السنوات الماضية أطلقت منتجات لشركات ناشئة ووكالات وشركات كبيرة — قدت هندسة الواجهات، وصمّمت الـ APIs، ودرّبت فرق التطوير.
+
+بعيدًا عن الكمبيوتر، تجدني أقرأ أو أمشي في الطبيعة أو أجرّب مقهى جديد.`,
+    location_ar: 'عن بُعد · حول العالم',
+    metaDescription_ar: 'بورتفوليو مطوّر Full-Stack يبني منتجات ويب سريعة.',
+    stats_ar: ['+6 | سنوات خبرة', '+40 | مشروع منجز', '15 | عميل سعيد', '99% | تقييم Lighthouse']
   },
+  experienceGroups: [
+    { name: 'Backend · Laravel', name_ar: 'باك إند · Laravel', icon: 'server',
+      description: 'APIs, admin panels and SaaS platforms built with Laravel and PHP.',
+      description_ar: 'واجهات API ولوحات تحكم ومنصات SaaS مبنية بـ Laravel و PHP.',
+      tags: ['Laravel', 'PHP', 'MySQL', 'Redis', 'REST'] },
+    { name: 'Odoo', name_ar: 'أودو Odoo', icon: 'layers',
+      description: 'ERP implementations, custom modules and integrations on Odoo.',
+      description_ar: 'تطبيق أنظمة ERP وبرمجة موديولات مخصّصة وتكاملات على Odoo.',
+      tags: ['Odoo', 'Python', 'PostgreSQL', 'XML-RPC'] }
+  ],
   experiences: [
-    { title: 'Senior Full-Stack Engineer', company: 'Northwind Labs', companyUrl: 'https://example.com', location: 'Remote', employmentType: 'Full-time', startDate: '2023-03', endDate: '', current: true,
-      description: 'Lead engineer on the customer-facing platform, owning architecture across a React frontend and Node services.',
-      achievements: ['Cut page load time by 48% with a new rendering strategy', 'Designed the public REST API used by 200+ integrations', 'Mentored 5 engineers through promotion'],
-      tags: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'AWS'] },
-    { title: 'Frontend Engineer', company: 'Brightpath Studio', companyUrl: 'https://example.com', location: 'Berlin', employmentType: 'Full-time', startDate: '2020-06', endDate: '2023-02', current: false,
-      description: 'Built and maintained high-quality websites and web apps for agency clients across fintech, retail and media.',
-      achievements: ['Shipped 20+ client projects', 'Introduced a shared component library that halved build time for new sites'],
-      tags: ['Vue', 'Next.js', 'Tailwind', 'Figma'] },
-    { title: 'Web Developer Intern', company: 'Pixel & Co.', companyUrl: '', location: 'Remote', employmentType: 'Internship', startDate: '2019-06', endDate: '2020-05', current: false,
-      description: 'Developed landing pages and internal tools, and learned production workflows with a senior team.',
-      achievements: [], tags: ['JavaScript', 'PHP', 'MySQL'] }
+    { _group: 0, title: 'Senior Laravel Developer', title_ar: 'مطوّر Laravel أول', company: 'Northwind Labs', company_ar: 'نورثويند لابز',
+      companyUrl: 'https://example.com', location: 'Remote', location_ar: 'عن بُعد', employmentType: 'Full-time', employmentType_ar: 'دوام كامل',
+      startDate: '2023-03', endDate: '', current: true,
+      description: 'Lead backend engineer on a multi-tenant SaaS platform built with Laravel.',
+      description_ar: 'مسؤول الباك إند في منصة SaaS متعددة العملاء مبنية بـ Laravel.',
+      achievements: ['Designed the public REST API used by 200+ integrations', 'Cut average response time by 48% with caching and query tuning'],
+      achievements_ar: ['صمّمت الـ REST API العام المستخدم في أكثر من 200 تكامل', 'خفّضت زمن الاستجابة 48% عبر الكاش وتحسين الاستعلامات'],
+      tags: ['Laravel', 'PHP', 'MySQL', 'Redis', 'Docker'] },
+    { _group: 1, title: 'Odoo Developer', title_ar: 'مطوّر Odoo', company: 'Brightpath ERP', company_ar: 'برايتباث ERP',
+      companyUrl: 'https://example.com', location: 'Dubai', location_ar: 'دبي', employmentType: 'Full-time', employmentType_ar: 'دوام كامل',
+      startDate: '2020-06', endDate: '2023-02', current: false,
+      description: 'Implemented and customised Odoo for retail and manufacturing clients.',
+      description_ar: 'تطبيق وتخصيص Odoo لعملاء في قطاعي التجزئة والتصنيع.',
+      achievements: ['Built 15+ custom modules (inventory, POS, HR)', 'Integrated Odoo with e-commerce stores and payment gateways'],
+      achievements_ar: ['برمجت أكثر من 15 موديول مخصّص (مخزون، نقاط بيع، موارد بشرية)', 'ربطت Odoo مع متاجر إلكترونية وبوابات دفع'],
+      tags: ['Odoo', 'Python', 'PostgreSQL', 'QWeb'] },
+    { _group: 0, title: 'Junior PHP Developer', title_ar: 'مطوّر PHP مبتدئ', company: 'Pixel & Co.', company_ar: 'بكسل وشركاه',
+      companyUrl: '', location: 'Remote', location_ar: 'عن بُعد', employmentType: 'Internship', employmentType_ar: 'تدريب',
+      startDate: '2019-06', endDate: '2020-05', current: false,
+      description: 'Built landing pages and internal tools with PHP and Laravel.',
+      description_ar: 'بنيت صفحات هبوط وأدوات داخلية باستخدام PHP و Laravel.',
+      achievements: [], tags: ['PHP', 'Laravel', 'MySQL'] }
   ],
   projects: [
     { title: 'Orbit Analytics', summary: 'A real-time analytics dashboard that turns raw event streams into clear, shareable insights.',
