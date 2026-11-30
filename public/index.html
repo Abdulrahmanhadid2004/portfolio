@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio</title>
+  <meta name="description" content="">
+  <meta name="theme-color" content="#0a0b0d">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#content" data-t="skip">Skip to content</a>
+  <div class="bg" aria-hidden="true"><div class="bg-glow"></div><div class="bg-dots"></div></div>
+
+  <header class="topnav" id="topnav">
+    <a class="logo" href="#top" id="logo"></a>
+    <nav aria-label="Sections"><ul id="nav"></ul></nav>
+    <a class="btn btn-sm btn-glass nav-cta" href="#contact" data-t="getInTouch">Get in touch</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main id="content">
+    <section class="hero" id="top">
+      <div class="rings" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <b class="spark s1"></b><b class="spark s2"></b><b class="spark s3"></b><b class="spark s4"></b>
+      </div>
+      <div class="hero-inner">
+        <p class="hello"><img class="avatar" id="avatar" alt="" hidden><span class="avatar ph-avatar" id="avatar-ph"></span><span id="hello"></span></p>
+        <h1 class="headline" id="headline"></h1>
+        <p class="hero-sub" id="tagline"></p>
+        <div class="hero-cta" id="cta"></div>
+        <p class="badge" id="badge" hidden><span class="dot"></span><span data-t="available">Available for new projects</span></p>
+      </div>
+      <a class="scroll-hint" href="#about" aria-label="Scroll down"><span></span></a>
+    </section>
+
+    <section id="about" class="section">
+      <div class="wrap">
+        <p class="eyebrow"><span class="num">01</span><span data-t="about">About</span></p>
+        <div class="about-grid">
+          <div class="prose big" id="about-text"></div>
+          <aside class="glass about-card" id="about-card"></aside>
+        </div>
+        <dl class="stats" id="stats"></dl>
+      </div>
+    </section>
+
+    <section id="projects" class="section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow"><span class="num">02</span><span data-t="projects">Projects</span></p>
+          <h2 class="title" data-t="projectsTitle">Selected work</h2>
+          <div class="filters" id="filters" role="toolbar" aria-label="Filter projects"></div>
+        </div>
+        <ul class="project-grid" id="project-list"></ul>
+        <a class="more" href="/archive"><span data-t="archive">View full project archive</span> <span class="arr">→</span></a>
+      </div>
+    </section>
+
+    <section id="experience" class="section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow"><span class="num">03</span><span data-t="experience">Experience</span></p>
+          <h2 class="title" data-t="experienceTitle">Where I've worked</h2>
+        </div>
+        <ol class="timeline" id="experience-list"></ol>
+        <a class="more" id="resume-link" hidden target="_blank" rel="noopener"><span data-t="viewResume">View full résumé</span> <span class="arr">→</span></a>
+      </div>
+    </section>
+
+    <section id="services" class="section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow"><span class="num">04</span><span data-t="services">Services</span></p>
+          <h2 class="title" data-t="servicesTitle">What I can do for you</h2>
+        </div>
+        <ul class="service-grid" id="service-list"></ul>
+      </div>
+    </section>
+
+    <section id="skills" class="section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow"><span class="num">05</span><span data-t="skills">Skills</span></p>
+          <h2 class="title" data-t="skillsTitle">My toolbox</h2>
+        </div>
+        <div class="skill-grid" id="skill-list"></div>
+      </div>
+    </section>
+
+    <section id="education" class="section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow"><span class="num">06</span><span data-t="education">Education</span></p>
+          <h2 class="title" data-t="educationTitle">Education &amp; certifications</h2>
+        </div>
+        <div class="edu-grid">
+          <ol class="edu-list" id="education-list"></ol>
+          <ul class="certs" id="cert-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow"><span class="num">07</span><span data-t="testimonials">Testimonials</span></p>
+          <h2 class="title" data-t="testimonialsTitle">Kind words</h2>
+        </div>
+        <ul class="quotes" id="testimonial-list"></ul>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="wrap">
+        <div class="contact glass">
+          <div class="contact-copy">
+            <p class="eyebrow"><span class="num">08</span><span data-t="contact">Contact</span></p>
+            <h2 class="title xl" data-t="contactTitle">Let's build something great.</h2>
+            <p class="muted" data-t="contactLead">Have a project in mind or just want to say hi? My inbox is always open.</p>
+            <ul class="contact-info" id="contact-info"></ul>
+            <ul class="socials" id="socials" aria-label="Social links"></ul>
+          </div>
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="row">
+              <label><span data-t="yourName">Name</span><input name="name" required autocomplete="name" maxlength="120"></label>
+              <label><span data-t="yourEmail">Email</span><input name="email" type="email" required autocomplete="email" maxlength="200"></label>
+            </div>
+            <label><span data-t="subject">Subject</span><input name="subject" maxlength="200"></label>
+            <label><span data-t="message">Message</span><textarea name="message" rows="5" required maxlength="5000"></textarea></label>
+            <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+            <div class="form-foot">
+              <button class="btn btn-primary" type="submit" data-t="send">Send message</button>
+              <p class="form-status" id="form-status" role="status"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap"><p id="foot-text"></p><a href="#top" class="muted" data-t="backTop">Back to top ↑</a></div></footer>
+
+  <dialog class="modal" id="project-modal" aria-labelledby="modal-title">
+    <div class="modal-inner" id="modal-body"></div>
+  </dialog>
+
+  <script type="module" src="/js/site.js"></script>
+</body>
+</html>
