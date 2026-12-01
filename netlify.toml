@@ -7,3 +7,8 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  # The API address is public (it shows up in the built routes), so don't treat it as a secret.
+  BACKEND_URL = "https://abd-portfolio-api.wasmer.app"
+  SECRETS_SCAN_OMIT_KEYS = "BACKEND_URL"
