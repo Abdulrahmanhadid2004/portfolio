@@ -1,0 +1,9 @@
+# Netlify: the Next.js site lives in frontend/. BACKEND_URL (the Laravel API address)
+# is set in the Netlify project's environment variables.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

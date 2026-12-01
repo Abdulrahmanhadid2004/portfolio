@@ -1,0 +1,17 @@
+# Wasmer Edge package for the Laravel API. Deploy with scripts/deploy-wasmer.sh
+# (it installs Composer packages for PHP 8.3 first, then runs `wasmer deploy`).
+[dependencies]
+"php/php" = "=8.3.403"   # this build includes pdo_pgsql (needed for Neon)
+
+[fs]
+"/app" = "."
+"/config" = "wasmer"
+
+[[command]]
+name = "run"
+module = "php/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = ["-t", "/app/public", "-S", "localhost:8080", "/app/wasmer/router.php"]
+env = ["PHPRC=/config/", "APP_SERVERLESS=1"]

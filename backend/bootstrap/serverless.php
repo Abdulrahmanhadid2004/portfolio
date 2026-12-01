@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Serverless hosting defaults (Vercel)
+| Serverless hosting defaults (Vercel, Wasmer Edge)
 |--------------------------------------------------------------------------
 | Runs before Laravel boots. Only fills in values that are not already set,
 | so anything configured in the host's environment variables wins.
@@ -16,8 +16,8 @@ $setDefault = static function (string $key, string $value): void {
     }
 };
 
-if (getenv('VERCEL')) {
-    // On Vercel only /tmp is writable: keep every cache and compiled file there.
+if (getenv('VERCEL') || getenv('APP_SERVERLESS')) {
+    // On Vercel and Wasmer Edge only /tmp is writable: keep every cache and compiled file there.
     foreach ([
         'APP_CONFIG_CACHE' => '/tmp/config.php',
         'APP_EVENTS_CACHE' => '/tmp/events.php',

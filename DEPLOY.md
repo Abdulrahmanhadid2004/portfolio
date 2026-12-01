@@ -1,63 +1,43 @@
-# رفع المشروع على الإنترنت (مجاناً، بدون بطاقة)
+# رفع المشروع على الإنترنت (مجاناً، بدون بطاقة ولا رقم)
 
-| الجزء | الاستضافة |
-|---|---|
-| قاعدة البيانات (PostgreSQL) — والصور كمان | **Neon** |
-| الـ API (Laravel) | **Vercel** — مشروع اسمو `…-api`، مجلد `backend` |
-| الموقع والداشبورد (Next.js) | **Vercel** — مشروع تاني، مجلد `frontend` |
-
-> الترتيب: Neon ← Vercel API ← Vercel الموقع. سجّل دخول بـ GitHub بكل مكان.
+| الجزء | الاستضافة | الرابط |
+|---|---|---|
+| قاعدة البيانات (PostgreSQL) والصور | **Neon** (قاعدة `neondb`) | console.neon.tech |
+| الـ API (Laravel) | **Wasmer Edge** | https://abd-portfolio-api.wasmer.app |
+| الموقع والداشبورد (Next.js) | **Netlify** | https://abdulrahman-hadid-portfolio.netlify.app |
 
 ---
 
-## 1) Neon — قاعدة البيانات
+## تحديث الموقع (Next.js)
 
-1. **https://console.neon.tech** ← **New project** ← Region: **AWS Europe Central 1 (Frankfurt)**.
-2. **Connect** ← Database: اختار قاعدة البيانات ← **طفّي Connection pooling** ← **Copy snippet**.
-   الرابط بيبلّش بـ `postgresql://` وفيه كلمة سر — **لا تنشرو**.
+أي `push` على `main` بيخلّي Netlify يبني الموقع من جديد لحالو. إعداداتو بـ `netlify.toml`.
+المتغيّر الوحيد: `BACKEND_URL` = `https://abd-portfolio-api.wasmer.app` (Netlify ← Project configuration ← Environment variables).
 
----
+## تحديث الـ API (Laravel)
 
-## 2) Vercel — الـ API (Laravel)
+Wasmer ما بيتحدّث لحالو من GitHub. بعد ما تعمل commit:
 
-1. **https://vercel.com/new** ← اختار الريبو ← **Import**.
-2. **Project Name:** مثلاً `portfolio-api`.
-3. **Framework Preset:** `Other`.
-4. **Root Directory:** كبّس **Edit** ← اختار **`backend`**.
-5. **Environment Variables:**
-   | Name | Value |
-   |---|---|
-   | `DB_URL` | رابط Neon |
-   | `ADMIN_EMAIL` | إيميل دخول الداشبورد |
-   | `ADMIN_PASSWORD` | كلمة سر الداشبورد (8 أحرف أو أكتر) |
-6. **Deploy**. وقت البناء بينعمل كل شي لحالو: الجداول، حساب الأدمن، والمحتوى الأولي.
-7. افتح `https://<اسم-المشروع>.vercel.app/up` — إذا طلع شي أخضر، الـ API شغّال ✅. **انسخ الرابط بدون `/up`.**
+```bash
+scripts/deploy-wasmer.sh abd_hadid/abd-portfolio-api
+```
 
-> `APP_KEY` ما بدها تحطها: بتنحسب تلقائياً من رابط قاعدة البيانات.
+السكربت بيجهّز حزم Composer لـ PHP 8.3، بيرفع على Wasmer، وبعدين بيعمل الجداول والمحتوى الأولي على السيرفر (عن طريق `POST /api/deploy` المحمي بمفتاح).
+بدو Wasmer CLI مسجّل دخول (`wasmer login`).
 
----
+## الأسرار (على Wasmer)
 
-## 3) Vercel — الموقع (Next.js)
+`DB_URL` (رابط Neon)، `ADMIN_EMAIL`، `ADMIN_PASSWORD`:
 
-1. **https://vercel.com/new** ← **نفس الريبو** ← **Import**.
-2. **Project Name:** مثلاً `portfolio`.
-3. **Framework Preset:** `Next.js` (بيختارو لحالو).
-4. **Root Directory:** **`frontend`**.
-5. **Environment Variables:**
-   | Name | Value |
-   |---|---|
-   | `BACKEND_URL` | رابط الـ API من الخطوة 2 (بدون `/` بالآخر) |
-6. **Deploy** ← افتح الرابط 🎉 والداشبورد على `/admin`.
+```bash
+wasmer app secrets create --app abd_hadid/abd-portfolio-api DB_URL "postgresql://..."
+```
 
----
+- `APP_KEY` ما بدها تنحط: بتنحسب من `DB_URL`.
+- **غيّرت كلمة سر الداشبورد؟** غيّر `ADMIN_PASSWORD` بالأمر فوق، وبعدين: `ADMIN_SYNC=1 scripts/deploy-wasmer.sh abd_hadid/abd-portfolio-api`.
 
-## بعد هيك
+## ملاحظات
 
-- أي `push` على `main` ← المشروعين على Vercel بيتحدّثوا لحالهن.
-- المحتوى بتعدّلو من الداشبورد وبيبين فوراً.
-- **حجم الصورة الواحدة:** لحد تقريباً **4 ميغا** (حد Vercel). صغّر الصور الأكبر قبل الرفع.
-- **نسيت كلمة سر الداشبورد؟** بمشروع الـ API ← Settings ← Environment Variables: غيّر `ADMIN_PASSWORD` وضيف `ADMIN_FORCE_SYNC` = `true` ← Deployments ← **Redeploy** ← بعدها احذف `ADMIN_FORCE_SYNC`.
-- **دومين خاص:** بمشروع الموقع ← Settings ← **Domains**.
-- **"Portfolio is offline"** عالموقع: تأكد إنو `BACKEND_URL` صحيح وإنو `/up` شغّال، وبعدين Redeploy لمشروع الموقع.
-
-> ملف `render.yaml` و`Dockerfile` لسا موجودين إذا حبيت تستعمل Render أو أي استضافة Docker بالمستقبل.
+- Wasmer بيشغّل PHP 8.3 (حزمة `php/php@8.3.403`، فيها `pdo_pgsql`). الإعدادات بـ `backend/wasmer.toml` و`backend/wasmer/`.
+- الصور محفوظة بقاعدة البيانات، وبتنقرا على دفعات صغيرة لأنو Wasmer ما بيحمل قيمة كبيرة وحدة من Neon.
+- الحساب المجاني بـ Wasmer: حدود بالطلبات والرفع بالساعة، شوف https://wasmer.io/pricing.
+- `render.yaml` و`Dockerfile` و`backend/vercel.json` لسا موجودين لاستضافات تانية بالمستقبل.

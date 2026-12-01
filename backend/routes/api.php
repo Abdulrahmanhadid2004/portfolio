@@ -3,8 +3,13 @@
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DeployHookController;
 use App\Http\Controllers\PortfolioController;
 use Illuminate\Support\Facades\Route;
+
+// ---------- Deploy hook (token-protected, see DeployHookController) ----------
+// No rate limiter here: it needs the cache table, which this route creates.
+Route::post('/deploy', DeployHookController::class);
 
 // ---------- Public ----------
 Route::get('/portfolio', [PortfolioController::class, 'show']);
