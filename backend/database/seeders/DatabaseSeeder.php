@@ -18,6 +18,6 @@ class DatabaseSeeder extends Seeder
             $this->command?->info("Admin account: $email".(env('ADMIN_PASSWORD') ? '' : "  password: $password"));
         }
 
-        $this->call(DemoContentSeeder::class);
+        $this->call(ProfileContentSeeder::class);
     }
 }
