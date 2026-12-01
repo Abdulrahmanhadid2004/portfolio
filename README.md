@@ -68,5 +68,5 @@ Adding a field = add it to `config/portfolio.php` and a column in a migration; t
 
 ## Deploying (free)
 
-Step-by-step guide (Arabic): [DEPLOY.md](DEPLOY.md) — Neon (PostgreSQL) + Render (Laravel, Docker via `render.yaml`) + Vercel (Next.js, root directory `frontend`).
+Step-by-step guide (Arabic): [DEPLOY.md](DEPLOY.md) — Neon (PostgreSQL) + two Vercel projects: Laravel API (root `backend`, PHP runtime via `vercel.json`) and Next.js site (root `frontend`). No credit card needed. A Dockerfile + `render.yaml` are kept for Docker hosts.
 Uploaded files are stored in the database, so nothing is lost when a free host restarts.

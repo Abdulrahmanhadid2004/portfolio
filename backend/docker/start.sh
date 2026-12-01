@@ -4,12 +4,12 @@ set -e
 cd /var/www/html
 
 # Hosts like Render can generate a random base64 key; Laravel expects a "base64:" prefix.
-if [ -z "$APP_KEY" ]; then
-  echo "APP_KEY is not set" >&2
+if [ -z "$APP_KEY" ] && [ -z "$DB_URL" ]; then   # (bootstrap derives APP_KEY from DB_URL when unset)
+  echo "Set APP_KEY or DB_URL" >&2
   exit 1
 fi
 case "$APP_KEY" in
-  base64:*) ;;
+  base64:*|"") ;;
   *) export APP_KEY="base64:$APP_KEY" ;;
 esac
 
@@ -24,15 +24,8 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
   chown www-data:www-data database/database.sqlite
 fi
 
-php artisan migrate --force
-php artisan db:seed --force      # creates the admin (from ADMIN_EMAIL / ADMIN_PASSWORD) + starter content only if missing
+php artisan app:deploy       # migrate + seed (+ admin sync when ADMIN_FORCE_SYNC=true)
 
-# Free hosts restart the container whenever it wakes up, so the login is NOT reset on every start
-# (that would undo a password changed from the dashboard). Set ADMIN_FORCE_SYNC=true for one deploy
-# to apply new ADMIN_EMAIL / ADMIN_PASSWORD values, then set it back to false.
-if [ "${ADMIN_FORCE_SYNC:-false}" = "true" ]; then
-  php artisan admin:sync
-fi
 php artisan view:cache >/dev/null 2>&1 || true
 chown -R www-data:www-data storage bootstrap/cache
 
