@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use App\Models\Message;
 use App\Models\Setting;
 use App\Support\ContentSchema;
@@ -10,7 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 
 class DashboardController extends Controller
@@ -108,10 +108,8 @@ class DashboardController extends Controller
     // ----- Uploads -----
     public function uploads(): JsonResponse
     {
-        $disk = Storage::disk('local');
-        $files = collect($disk->files('uploads'))
-            ->map(fn ($p) => ['url' => '/'.$p, 'size' => $disk->size($p), 'time' => $disk->lastModified($p)])
-            ->sortByDesc('time')->values();
+        $files = Media::latest('id')->get(['id', 'name', 'size', 'created_at'])
+            ->map(fn (Media $m) => ['url' => $m->url(), 'size' => $m->size, 'time' => $m->created_at?->timestamp]);
 
         return response()->json($files);
     }
@@ -120,16 +118,15 @@ class DashboardController extends Controller
     {
         $request->validate(['file' => ['required', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,gif,avif,pdf']]);
         $file = $request->file('file');
-        $name = now()->format('YmdHis').'-'.bin2hex(random_bytes(5)).'.'.$file->extension();
-        $file->storeAs('uploads', $name, 'local');
+        $media = Media::storeContents($file->get(), $file->getMimeType() ?: 'application/octet-stream', $file->extension());
 
-        return response()->json(['url' => "/uploads/$name"]);
+        return response()->json(['url' => $media->url()]);
     }
 
     public function deleteUpload(string $name): JsonResponse
     {
         abort_unless(preg_match('/^[\w.-]+$/', $name), 404);
-        Storage::disk('local')->delete("uploads/$name");
+        Media::where('name', $name)->delete();
 
         return response()->json(['ok' => true]);
     }

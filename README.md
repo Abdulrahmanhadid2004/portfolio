@@ -65,3 +65,8 @@ frontend/
 ```
 
 Adding a field = add it to `config/portfolio.php` and a column in a migration; the dashboard form picks it up automatically.
+
+## Deploying (free)
+
+Step-by-step guide (Arabic): [DEPLOY.md](DEPLOY.md) — Neon (PostgreSQL) + Render (Laravel, Docker via `render.yaml`) + Vercel (Next.js, root directory `frontend`).
+Uploaded files are stored in the database, so nothing is lost when a free host restarts.

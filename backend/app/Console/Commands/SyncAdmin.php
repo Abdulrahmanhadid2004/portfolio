@@ -35,6 +35,13 @@ class SyncAdmin extends Command
 
         // This app has a single admin: reuse the account with this email, else the existing one.
         $user = User::where('email', $email)->first() ?? User::orderBy('id')->first() ?? new User(['name' => 'Admin']);
+
+        // Safe to run on every deploy: do nothing (and keep everyone signed in) if already up to date.
+        if ($user->exists && $user->email === $email && Hash::check($password, $user->password)) {
+            $this->info("Dashboard login already up to date: $email");
+
+            return self::SUCCESS;
+        }
         $user->email = $email;
         $user->password = Hash::make($password);
         $user->save();

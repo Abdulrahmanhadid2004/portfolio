@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Dashboard routes opt into sessions with the "web" group (see routes/api.php),
         // so Sanctum's host-based stateful detection isn't needed.
         $middleware->redirectGuestsTo(fn () => null);
+        // Behind a host's load balancer (Render, etc.): trust its X-Forwarded-* headers.
+        $middleware->trustProxies(at: '*');
         // Public, anonymous endpoints (rate-limited instead).
         $middleware->validateCsrfTokens(except: ['api/track', 'api/contact']);
     })

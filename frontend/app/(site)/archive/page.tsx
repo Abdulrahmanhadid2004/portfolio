@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { makeT, safeUrl, tr } from '@/lib/i18n';
 import { getLang, getPortfolio } from '@/lib/server-api';
 
-export const dynamic = 'force-dynamic';
+// Allow time for a sleeping free-tier API to wake up on the very first request.
+export const maxDuration = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [data, lang] = await Promise.all([getPortfolio(), getLang()]);

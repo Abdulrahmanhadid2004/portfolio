@@ -39,6 +39,8 @@ export async function api<T = unknown>(path: string, { method = 'GET', body, for
     const first = data?.errors && Object.values(data.errors as Record<string, string[]>)[0]?.[0];
     throw new ApiError(first || data?.message || `Request failed (${res.status})`, res.status);
   }
+  // Content changed: tell Next.js to drop its cached copy of the public site.
+  if (write && path.startsWith('/admin/')) fetch('/revalidate', { method: 'POST' }).catch(() => {});
   return data as T;
 }
 
