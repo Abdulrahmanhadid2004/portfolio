@@ -5,6 +5,7 @@ services:
     name: portfolio-api
     runtime: docker
     plan: free
+    region: frankfurt   # same region as the Neon database
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /up
