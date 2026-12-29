@@ -32,8 +32,24 @@ export function trList(value: I18nList, lang: Lang): string[] {
   return (lang === 'ar' && value.ar?.length ? value.ar : value.en) || [];
 }
 
+/** Used only when the API is older than the site and doesn't send these texts yet (see config/portfolio.php). */
+const FALLBACK: Texts = {
+  specialty: { en: 'Software Development & AI', ar: 'تطوير البرمجيات والذكاء الاصطناعي' },
+  sceneNeon: { en: 'Neon', ar: 'نيون' },
+  sceneAurora: { en: 'Aurora', ar: 'شفق' },
+  sceneSunset: { en: 'Sunset', ar: 'غروب' },
+  pauseMotion: { en: 'Pause motion', ar: 'إيقاف الحركة' },
+  playMotion: { en: 'Play motion', ar: 'تشغيل الحركة' },
+  searchProjects: { en: 'Search projects', ar: 'البحث في المشاريع' },
+  searchHint: { en: 'Search projects or technologies…', ar: 'اسم المشروع أو التقنية…' },
+  searchEmpty: { en: 'No matching projects', ar: 'لا توجد نتائج مطابقة' },
+};
+
 export function makeT(texts: Texts, lang: Lang) {
-  return (key: string) => texts[key]?.[lang] || texts[key]?.en || key;
+  return (key: string) => {
+    const text = texts[key] ?? FALLBACK[key];
+    return text?.[lang] || text?.en || key;
+  };
 }
 
 export function fmtMonth(v: string | null | undefined, lang: Lang) {
