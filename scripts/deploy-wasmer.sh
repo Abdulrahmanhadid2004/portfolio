@@ -27,7 +27,8 @@ rm -rf api docker Dockerfile vercel.json .vercelignore tests package.json vite.c
 
 echo "→ Installing Composer packages for PHP 8.3 (Wasmer's PHP)"
 "$COMPOSER" config platform.php 8.3.4 2>/dev/null
-"$COMPOSER" update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader --quiet 2>/dev/null
+"$COMPOSER" update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader --quiet 2>/dev/null \
+  || { echo "! Composer could not install the packages." >&2; exit 1; }
 
 cat > app.yaml <<YAML
 kind: wasmer.io/App.v0
@@ -52,5 +53,8 @@ TOKEN_PHP="$WORK/token.php"
 printf '%s' '<?php $k="base64:".base64_encode(hash_hmac("sha256","laravel-app-key",getenv("DB_URL"),true)); echo hash_hmac("sha256","deploy-hook",$k);' > "$TOKEN_PHP"
 TOKEN="$(DB_URL="$DB_URL" "$PHP" "$TOKEN_PHP")"
 SYNC=""; [ "${ADMIN_SYNC:-}" = "1" ] && SYNC="?sync_admin=1"
-curl -fsS -m 600 -X POST -H "Authorization: Bearer $TOKEN" "https://$NAME.wasmer.app/api/deploy$SYNC" | grep -v -i password || true
+OUT="$(curl -fsS -m 600 -X POST -H "Authorization: Bearer $TOKEN" "https://$NAME.wasmer.app/api/deploy$SYNC")" \
+  || { echo "! The new version is live, but the database update failed." >&2; exit 1; }
+# GitHub's run logs are public, so never print the admin email or password.
+printf '%s\n' "$OUT" | grep -v -i -e password -e '@' || true
 echo "✓ Done: https://$NAME.wasmer.app"

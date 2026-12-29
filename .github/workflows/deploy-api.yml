@@ -1,0 +1,51 @@
+# Publishes the Laravel API to Wasmer Edge from GitHub's servers.
+# Runs when backend/ changes on main, or by hand: Actions → Deploy API → Run workflow.
+# Needs one repository secret: WASMER_TOKEN (https://wasmer.io/settings/access-tokens).
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04 # comes with PHP 8.3 and Composer
+    timeout-minutes: 25
+    env:
+      WASMER_VERSION: v7.5.0
+      WASMER_SHA256: 23f99818deaad93859f8bb8292af81f0c39f25aea19eaccfb72fc7c9e8a3fae9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Wasmer CLI
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wasmer.tar.gz" \
+            "https://github.com/wasmerio/wasmer/releases/download/$WASMER_VERSION/wasmer-linux-amd64.tar.gz"
+          echo "$WASMER_SHA256  $RUNNER_TEMP/wasmer.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/wasmer"
+          tar -xzf "$RUNNER_TEMP/wasmer.tar.gz" -C "$RUNNER_TEMP/wasmer"
+          "$RUNNER_TEMP/wasmer/bin/wasmer" --version
+
+      - name: Deploy
+        env:
+          WASMER_TOKEN: ${{ secrets.WASMER_TOKEN }}
+          PHP: php
+          COMPOSER: composer
+        run: |
+          if [ -z "$WASMER_TOKEN" ]; then
+            echo "::error::Add the WASMER_TOKEN secret first (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          WASMER="$RUNNER_TEMP/wasmer/bin/wasmer" bash scripts/deploy-wasmer.sh abd_hadid/abd-portfolio-api

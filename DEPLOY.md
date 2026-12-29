@@ -15,7 +15,12 @@
 
 ## تحديث الـ API (Laravel)
 
-Wasmer ما بيتحدّث لحالو من GitHub. بعد ما تعمل commit:
+بيتحدّث لحالو من GitHub: أي push على `main` بيغيّر شي جوا `backend/` بيشغّل `.github/workflows/deploy-api.yml`.
+للتشغيل باليد: GitHub ← Actions ← Deploy API ← Run workflow.
+
+بدو سر واحد بإعدادات الريبو (Settings ← Secrets and variables ← Actions): `WASMER_TOKEN`، من https://wasmer.io/settings/access-tokens.
+
+أو من جهازك (بدو نت رفعو سريع)، بعد ما تعمل commit:
 
 ```bash
 scripts/deploy-wasmer.sh abd_hadid/abd-portfolio-api
