@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/Icon';
 import { fmtMonth, fmtRange, initials, makeT, safeUrl, tr, trList, type Lang, type Portfolio as Data, type Row } from '@/lib/i18n';
-import { Headline, Img, Placeholder, RichText, Tags, useSiteEffects } from './parts';
+import { Img, Placeholder, RichText, Tags, useSiteEffects } from './parts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -63,6 +63,35 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
     if (m) setOpenId(Number(m[1]));
   }, []);
 
+  const palette = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState('');
+  const [scene, setScene] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const ar = lang === 'ar';
+  const looks = ar ? ['نيون','شفق','غروب'] : ['Neon','Aurora','Sunset'];
+  function searchProjects() {
+    setMenuOpen(false);
+    setQuery('');
+    palette.current?.showModal();
+    palette.current?.querySelector('input')?.focus();
+  }
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        searchProjects();
+      }
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+  const matches = data.projects.filter(p => [p.title.en,p.title.ar,L(p.category),...(p.tags || [])]
+    .join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  function choose(id: number) {
+    palette.current?.close();
+    setOpenId(id);
+  }
+
   // ----- Experience groups -----
   const groups = data.experience_groups
     .map(g => ({ ...g, jobs: data.experiences.filter(x => x.experience_group_id === g.id) }))
@@ -78,6 +107,7 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
   // ----- Skills grouped by category -----
   const skillGroups: Record<string, Row[]> = {};
   for (const sk of data.skills) (skillGroups[L(sk.category) || '—'] ||= []).push(sk);
+
 
   const stats = trList(s.stats, lang);
   const socials = (['github', 'linkedin', 'x', 'instagram', 'dribbble', 'website'] as const)
@@ -98,6 +128,9 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
             <li key={id}><a href={`#${id}`} className={active === id ? 'active' : ''} onClick={() => setMenuOpen(false)}>{t(id)}</a></li>
           ))}</ul>
         </nav>
+        <button className="finder" onClick={searchProjects} aria-label={ar?'بحث بالمشاريع':'Search projects'}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><kbd dir="ltr">Ctrl K</kbd>
+        </button>
         {s.show_language_switch !== false && (
           <button className="lang-btn" type="button" lang={lang === 'ar' ? 'en' : 'ar'} onClick={switchLang}>{t('langSwitch')}</button>
         )}
@@ -106,19 +139,12 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
       </header>
 
       <main id="content">
-        <section className="hero" id="top">
-          <div className="rings" aria-hidden="true">
-            <i /><i /><i />
-            <b className="spark s1" /><b className="spark s2" /><b className="spark s3" /><b className="spark s4" />
-          </div>
+        <section className="hero" id="top" data-scene={scene} data-paused={paused}>
+          <Sky paused={paused} />
           <div className="hero-inner">
-            <p className="hello">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {avatar ? <img className="avatar" src={avatar} alt={name} /> : <span className="avatar ph-avatar">{initials(s.name?.en || name)}</span>}
-              <span>{t('hello')} {first}.</span>
-            </p>
-            <Headline text={L(s.hero_headline) || (lang === 'ar' ? 'أنا [أصمّم] و{أطوّر} تطبيقات الويب.' : 'I [design] and {develop} web applications.')} />
-            <p className="hero-sub">{L(s.tagline)}</p>
+            <p className="specialty">{ar?'تطوير البرمجيات والذكاء الاصطناعي':'Software Development & AI'}</p>
+            <h1 className="identity">{name}</h1>
+            <p className="hero-sub">{L(s.hero_headline).replace(/[{}[\]]/g,'') || L(s.tagline)}</p>
             <div className="hero-cta">
               <a className="btn btn-primary" href="#projects">{t('viewProjects')} <span className="arr">→</span></a>
               {resume
@@ -127,14 +153,19 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
             </div>
             {s.available && <p className="badge"><span className="dot" /><span>{t('available')}</span></p>}
           </div>
-          <a className="scroll-hint" href="#about" aria-label="Scroll down"><span /></a>
+          <div className="horizon" aria-hidden="true" />
+          <div className="scene-tools">
+            {looks.map((label,i)=><button key={i} aria-pressed={scene===i} onClick={()=>setScene(i)}><i/>{label}</button>)}
+            <button onClick={()=>setPaused(!paused)} aria-label={paused?(ar?'تشغيل الحركة':'Play motion'):(ar?'إيقاف الحركة':'Pause motion')}>{paused?'▶':'Ⅱ'}</button>
+          </div>
+          <a className="down" href="#about" aria-label={t('about')}>↓</a>
         </section>
 
         <section id="about" className="section">
           <div className="wrap">
             <p className="eyebrow"><span className="num">{num('about')}</span><span>{t('about')}</span></p>
             <div className="about-grid">
-              <RichText className="prose big" text={L(s.about)} />
+              <div><p className="intro">{L(s.tagline)}</p><RichText className="prose big" text={L(s.about)} /></div>
               <aside className="glass about-card">
                 <div className="about-card-head">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -177,7 +208,7 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
               <ul className="project-grid">
                 {projects.map((p, i) => (
                   <li key={p.id} className={`project glass spot${i === 0 ? ' wide' : ''}`} onClick={() => setOpenId(p.id)}>
-                    <div className="project-media"><Img src={p.cover} className="project-img" alt={L(p.title)} /> {!safeUrl(p.cover) && <Placeholder title={p.title?.en || L(p.title)} />}</div>
+                    {safeUrl(p.cover) ? <Img src={p.cover} className="work-thumb" alt={L(p.title)} /> : <span className="index" aria-hidden="true">{pad(i+1)}</span>}
                     <div className="project-body">
                       <div className="project-meta mono">{[L(p.category), p.year].filter(Boolean).join(' · ')}</div>
                       <h3><button className="stretch" onClick={e => { e.stopPropagation(); setOpenId(p.id); }}>{L(p.title)}</button></h3>
@@ -381,6 +412,17 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
         <div className="wrap"><p>© {new Date().getFullYear()} {name}. {t('footer')}</p><a href="#top" className="muted">{t('backTop')}</a></div>
       </footer>
 
+      <dialog ref={palette} className="palette" aria-label={ar?'بحث بالمشاريع':'Search projects'} onClick={e=>{if(e.target===palette.current) palette.current.close()}}>
+        <div>
+          <div className="searchbox">
+            <input type="search" aria-label={ar?'بحث':'Search'} placeholder={ar?'اسم المشروع أو التقنية…':'Search projects or technologies…'} value={query} onChange={e=>setQuery(e.target.value)}
+              onKeyDown={e=>{if(e.key==='Enter' && matches.length) choose(matches[0].id)}}/>
+            <button onClick={()=>palette.current?.close()} aria-label={ar?'إغلاق':'Close'}>×</button>
+          </div>
+          {matches.map(p=><button className="result" key={p.id} onClick={()=>choose(p.id)}>{L(p.title)} <span>↗</span></button>)}
+          {!matches.length && <p>{ar?'ما في نتائج مطابقة':'No matching projects'}</p>}
+        </div>
+      </dialog>
       {openProject && <ProjectModal p={openProject} lang={lang} t={t} onClose={() => setOpenId(null)} />}
     </>
   );
@@ -463,3 +505,102 @@ function ProjectModal({ p, lang, t, onClose }: { p: Row; lang: Lang; t: (k: stri
 function location_reload() { window.location.reload(); }
 function location_hash() { return window.location.hash; }
 function location_path() { return window.location.pathname; }
+
+function Sky({paused}:{paused:boolean}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(()=>{
+    const canvas=ref.current!, el=canvas.parentElement!, ctx=canvas.getContext('2d');
+    if(!ctx) return;
+    const c=ctx, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let w=0,h=0,x=-500,y=-500,frame=0,last=0,visible=true;
+    const disc=el.querySelector<HTMLElement>('.horizon')!;
+    const glyphs=['</>','{}','01','λ','=>','[ ]','101','∑','::'];
+    let phase=0;
+    const stars=Array.from({length:145},()=>({u:Math.random(),v:Math.random(),r:Math.random()+.4}));
+    const bursts:{x:number;y:number;t:number}[]=[];
+    function render(t:number){
+      frame=0;
+      if(paused || reduced.matches || !visible) return;
+      frame=requestAnimationFrame(render);
+      if(t-last<32)return;
+      phase+=Math.min(60,t-last)*.00014;
+      last=t;
+      c.clearRect(0,0,w,h);
+      const bounds=el.getBoundingClientRect();
+      const scroll=Math.max(0,-bounds.top), progress=Math.min(1,scroll/h);
+      el.style.setProperty('--zoom',String(1+progress**2*5));
+      el.style.setProperty('--fall',scroll*.59+'px');
+      const box=disc.getBoundingClientRect();
+      const cx=box.left-bounds.left+box.width*.55,cy=box.top-bounds.top+box.height*.45;
+      const tint=el.dataset.scene==='1'?['#79ffd8','#8ccfff']:el.dataset.scene==='2'?['#ffd790','#ff92b9']:['#7deaff','#d6acff'];
+      c.save();
+      c.font='600 '+Math.max(11,Math.min(18,w*.011))+'px monospace';
+      c.textAlign='center';
+      for(let i=0;i<42;i++){
+        const angle=i*2.4+phase*(1+i%3*.35)+progress*2;
+        const radius=box.width*(.197+.019*(i%7));
+        const u=Math.cos(angle)*radius,v=Math.sin(angle)*radius*.28;
+        if(v<0 && Math.abs(u)<box.width*.153) continue;
+        let px=cx+u*.96+v*.28,py=cy-u*.28+v*.96;
+        const distance=Math.hypot(px-x,py-y);
+        const pull=Math.max(0,1-distance/155);
+        px+=(x-px)*pull*.8;py+=(y-py)*pull*.8;
+        c.save();c.translate(px,py);c.rotate(-.27);
+        c.globalAlpha=Math.min(1,.54+.23*Math.sin(angle)+pull);
+        c.shadowBlur=8+pull*12;c.shadowColor=c.fillStyle=tint[i%2];
+        c.fillText(glyphs[i%glyphs.length],0,0);c.restore();
+      }
+      c.restore();
+      for(const star of stars){
+        const a=star.u*w, b=((star.v*h+t*.003*star.r+scroll*.2)%h);
+        const intensity=Math.max(0,1-Math.hypot(x-a,y-b)/155);
+        if(intensity){
+          c.strokeStyle='rgba(137,214,255,'+intensity*.5+')';
+          c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();
+        }
+        c.fillStyle='rgba(208,233,255,'+(.34+.23*Math.sin(t*.0016+a)+intensity)+')';
+        c.beginPath();c.arc(a,b,star.r+intensity*1.6,0,Math.PI*2);c.fill();
+      }
+      for(const pulse of bursts){
+        const age=(t-pulse.t)/960;
+        if(age<0||age>1)continue;
+        c.strokeStyle='rgba(159,222,255,'+(1-age)*.72+')';
+        c.beginPath();c.arc(pulse.x,pulse.y,150*(1-(1-age)**3),0,Math.PI*2);c.stroke();
+        for(let i=0;i<24;i++){
+          const angle=i*2.4,r=Math.sqrt(age)*(55+i*5);
+          c.fillStyle='rgba(201,176,255,'+(1-age)+')';
+          c.fillRect(pulse.x+r*Math.cos(angle),pulse.y+r*Math.sin(angle),2,2);
+        }
+      }
+      while(bursts.length && t-bursts[0].t>960)bursts.shift();
+    }
+    function reset(){
+      cancelAnimationFrame(frame);
+      const d=Math.min(devicePixelRatio,2);
+      w=el.clientWidth;h=el.clientHeight;
+      canvas.width=w*d;canvas.height=h*d;c.setTransform(d,0,0,d,0,0);
+      el.style.removeProperty('--zoom');el.style.removeProperty('--fall');leave();render(performance.now());
+    }
+    function move(e:PointerEvent){
+      if(paused||reduced.matches)return;
+      const r=el.getBoundingClientRect();
+      x=e.clientX-r.left;y=e.clientY-r.top;
+      el.style.setProperty('--dx',(x/w-.5)*38+'px');
+      el.style.setProperty('--dy',(y/h-.5)*20+'px');
+    }
+    function leave(){x=y=-500;el.style.removeProperty('--dx');el.style.removeProperty('--dy')}
+    function pulse(e:PointerEvent){
+      if((e.target as Element).closest('a,button'))return;
+      move(e);bursts.push({x,y,t:performance.now()});if(bursts.length>6)bursts.shift();
+    }
+    const size=new ResizeObserver(reset), view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;reset()});
+    size.observe(el);view.observe(el);reduced.addEventListener('change',reset);
+    el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);el.addEventListener('pointerdown',pulse);
+    return ()=>{
+      cancelAnimationFrame(frame);size.disconnect();view.disconnect();reduced.removeEventListener('change',reset);
+      el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',pulse);
+    };
+  },[paused]);
+  return <canvas className="sky" ref={ref} aria-hidden="true"/>;
+}
+
