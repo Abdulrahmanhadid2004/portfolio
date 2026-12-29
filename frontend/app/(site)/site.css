@@ -12,7 +12,7 @@
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --radius: 20px;
   --display: var(--f-display), var(--f-arabic), system-ui, sans-serif;
-  --body: var(--f-body), var(--f-arabic), system-ui, sans-serif;
+  --body: var(--f-site), var(--f-arabic), system-ui, sans-serif;
   --mono: var(--f-mono), ui-monospace, monospace;
   color-scheme: dark;
 }
@@ -76,7 +76,7 @@ h1, h2, h3 { color: var(--head); font-family: var(--display); margin: 0; }
 .lang-btn { height: 38px; min-width: 38px; padding: 0 .85rem; border-radius: 999px; border: 1px solid var(--border); background: var(--glass); color: var(--head); cursor: pointer; font-size: .88rem; transition: border-color .2s, background .2s; }
 .lang-btn:hover { border-color: var(--accent); background: var(--glass-2); }
 .lang-btn[lang="ar"] { font-family: var(--f-arabic), sans-serif; }
-.lang-btn[lang="en"] { font-family: var(--f-body), sans-serif; }
+.lang-btn[lang="en"] { font-family: var(--f-site), sans-serif; }
 .menu-btn { display: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: var(--glass); cursor: pointer; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
 .menu-btn span { display: block; width: 16px; height: 1.5px; background: var(--head); transition: transform .25s; }
 body.menu-open .menu-btn span:first-child { transform: translateY(3.25px) rotate(45deg); }

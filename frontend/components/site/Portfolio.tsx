@@ -67,8 +67,7 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
   const [query, setQuery] = useState('');
   const [scene, setScene] = useState(0);
   const [paused, setPaused] = useState(false);
-  const ar = lang === 'ar';
-  const looks = ar ? ['نيون','شفق','غروب'] : ['Neon','Aurora','Sunset'];
+  const looks = [t('sceneNeon'), t('sceneAurora'), t('sceneSunset')];
   function searchProjects() {
     setMenuOpen(false);
     setQuery('');
@@ -128,7 +127,7 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
             <li key={id}><a href={`#${id}`} className={active === id ? 'active' : ''} onClick={() => setMenuOpen(false)}>{t(id)}</a></li>
           ))}</ul>
         </nav>
-        <button className="finder" onClick={searchProjects} aria-label={ar?'بحث بالمشاريع':'Search projects'}>
+        <button className="finder" onClick={searchProjects} aria-label={t('searchProjects')}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><kbd dir="ltr">Ctrl K</kbd>
         </button>
         {s.show_language_switch !== false && (
@@ -142,7 +141,7 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
         <section className="hero" id="top" data-scene={scene} data-paused={paused}>
           <Sky paused={paused} />
           <div className="hero-inner">
-            <p className="specialty">{ar?'تطوير البرمجيات والذكاء الاصطناعي':'Software Development & AI'}</p>
+            <p className="specialty">{t('specialty')}</p>
             <h1 className="identity">{name}</h1>
             <p className="hero-sub">{L(s.hero_headline).replace(/[{}[\]]/g,'') || L(s.tagline)}</p>
             <div className="hero-cta">
@@ -156,7 +155,7 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
           <div className="horizon" aria-hidden="true" />
           <div className="scene-tools">
             {looks.map((label,i)=><button key={i} aria-pressed={scene===i} onClick={()=>setScene(i)}><i/>{label}</button>)}
-            <button onClick={()=>setPaused(!paused)} aria-label={paused?(ar?'تشغيل الحركة':'Play motion'):(ar?'إيقاف الحركة':'Pause motion')}>{paused?'▶':'Ⅱ'}</button>
+            <button onClick={()=>setPaused(!paused)} aria-label={paused?t('playMotion'):t('pauseMotion')}>{paused?'▶':'Ⅱ'}</button>
           </div>
           <a className="down" href="#about" aria-label={t('about')}>↓</a>
         </section>
@@ -412,15 +411,15 @@ export default function Portfolio({ data, lang }: { data: Data; lang: Lang }) {
         <div className="wrap"><p>© {new Date().getFullYear()} {name}. {t('footer')}</p><a href="#top" className="muted">{t('backTop')}</a></div>
       </footer>
 
-      <dialog ref={palette} className="palette" aria-label={ar?'بحث بالمشاريع':'Search projects'} onClick={e=>{if(e.target===palette.current) palette.current.close()}}>
+      <dialog ref={palette} className="palette" aria-label={t('searchProjects')} onClick={e=>{if(e.target===palette.current) palette.current.close()}}>
         <div>
           <div className="searchbox">
-            <input type="search" aria-label={ar?'بحث':'Search'} placeholder={ar?'اسم المشروع أو التقنية…':'Search projects or technologies…'} value={query} onChange={e=>setQuery(e.target.value)}
+            <input type="search" aria-label={t('searchProjects')} placeholder={t('searchHint')} value={query} onChange={e=>setQuery(e.target.value)}
               onKeyDown={e=>{if(e.key==='Enter' && matches.length) choose(matches[0].id)}}/>
-            <button onClick={()=>palette.current?.close()} aria-label={ar?'إغلاق':'Close'}>×</button>
+            <button onClick={()=>palette.current?.close()} aria-label={t('close')}>×</button>
           </div>
           {matches.map(p=><button className="result" key={p.id} onClick={()=>choose(p.id)}>{L(p.title)} <span>↗</span></button>)}
-          {!matches.length && <p>{ar?'ما في نتائج مطابقة':'No matching projects'}</p>}
+          {!matches.length && <p>{t('searchEmpty')}</p>}
         </div>
       </dialog>
       {openProject && <ProjectModal p={openProject} lang={lang} t={t} onClose={() => setOpenId(null)} />}
