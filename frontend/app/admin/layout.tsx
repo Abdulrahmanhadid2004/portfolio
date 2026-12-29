@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { fontVars } from '@/lib/fonts';
+import { FontLinks, fontVars } from '@/lib/fonts';
 import './admin.css';
 
 export const metadata: Metadata = {
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" dir="ltr" className={fontVars}>
+      <head><FontLinks /></head>
       <body>{children}</body>
     </html>
   );
